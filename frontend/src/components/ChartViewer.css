@@ -1,0 +1,240 @@
+/* ChartViewer Styles */
+
+.chart-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-viewer--empty {
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.chart-viewer--loading {
+  gap: 12px;
+}
+
+.chart-skeleton {
+  height: 160px;
+  border-radius: var(--radius-md);
+}
+
+.chart-empty-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  opacity: 0.4;
+}
+
+.chart-empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.chart-empty-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── KPI Cards ─────────────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.kpi-card:hover {
+  border-color: var(--kpi-color, var(--accent-blue));
+  transform: translateY(-1px);
+}
+
+.kpi-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 80% 20%, color-mix(in srgb, var(--kpi-color, var(--accent-blue)) 15%, transparent), transparent 60%);
+  pointer-events: none;
+}
+
+.kpi-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.kpi-body {
+  min-width: 0;
+}
+
+.kpi-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  color: var(--text-primary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+/* ── Chart Tabs ─────────────────────────────────────────────────────── */
+.chart-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.chart-tabs::-webkit-scrollbar { display: none; }
+
+.chart-tab {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-tab:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+
+.chart-tab--active {
+  background: rgba(59,130,246,0.12);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+/* ── Chart Panels ────────────────────────────────────────────────────── */
+.chart-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.chart-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+}
+
+.chart-panel--hidden { display: none; }
+.chart-panel--visible { display: block; animation: fadeIn 0.3s ease; }
+
+.chart-canvas-wrapper {
+  position: relative;
+  height: 220px;
+}
+
+/* ── Heatmap ─────────────────────────────────────────────────────────── */
+.heatmap-container {
+  overflow-x: auto;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: 80px repeat(var(--cols), 1fr);
+  gap: 3px;
+  min-width: 300px;
+}
+
+.heatmap-cell {
+  height: 36px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s;
+}
+
+.heatmap-cell:hover { opacity: 0.8; }
+
+.heatmap-corner {
+  background: transparent;
+}
+
+.heatmap-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heatmap-col-header {
+  height: 28px;
+  padding: 0 4px;
+}
+
+.heatmap-row-header {
+  justify-content: flex-end;
+  padding-right: 8px;
+  height: 36px;
+}
+
+.heatmap-value {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: rgba(255,255,255,0.85);
+  font-weight: 600;
+}
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+  justify-content: center;
+}
+
+.heatmap-legend-bar {
+  width: 80px;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(244,63,94,0.9), rgba(255,255,255,0.08), rgba(59,130,246,0.9));
+}
