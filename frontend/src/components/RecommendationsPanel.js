@@ -4,12 +4,13 @@
  */
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import './RecommendationsPanel.css';
 
 const PRIORITY_CONFIG = {
-  HIGH:   { label: 'HIGH',   color: '#F43F5E', bg: 'rgba(244,63,94,0.1)',   icon: '🔴' },
-  MEDIUM: { label: 'MED',    color: '#F59E0B', bg: 'rgba(245,158,11,0.1)',  icon: '🟡' },
-  LOW:    { label: 'LOW',    color: '#10B981', bg: 'rgba(16,185,129,0.1)',  icon: '🟢' },
+  HIGH:   { label: 'HIGH',   color: '#F43F5E', bg: 'rgba(244,63,94,0.1)' },
+  MEDIUM: { label: 'MED',    color: '#F59E0B', bg: 'rgba(245,158,11,0.1)' },
+  LOW:    { label: 'LOW',    color: '#10B981', bg: 'rgba(16,185,129,0.1)' },
 };
 
 function PriorityBadge({ priority }) {
@@ -27,7 +28,13 @@ function PriorityBadge({ priority }) {
 function RecommendationCard({ rec, index }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div className={`rec-card ${expanded ? 'rec-card--expanded' : ''}`}>
+    <motion.div 
+      className={`rec-card ${expanded ? 'rec-card--expanded' : ''}`}
+      layout
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.05 }}
+    >
       <div className="rec-card-header" onClick={() => setExpanded(!expanded)}>
         <div className="rec-card-left">
           <span className="rec-number">{String(index + 1).padStart(2, '0')}</span>
@@ -39,46 +46,66 @@ function RecommendationCard({ rec, index }) {
           </div>
         </div>
         <button className="rec-expand-btn">
-          <svg
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-            style={{ transform: expanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
-          >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </button>
       </div>
 
-      {expanded && (
-        <div className="rec-card-body animate-fade-in">
-          {rec.rationale && (
-            <div className="rec-detail">
-              <span className="rec-detail-label">📋 Rationale</span>
-              <p className="rec-detail-text">{rec.rationale}</p>
-            </div>
-          )}
-          {rec.expected_impact && (
-            <div className="rec-detail">
-              <span className="rec-detail-label">🎯 Expected Impact</span>
-              <p className="rec-detail-text">{rec.expected_impact}</p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+      <AnimatePresence>
+        {expanded && (
+          <motion.div 
+            className="rec-card-body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+          >
+            {rec.rationale && (
+              <div className="rec-detail">
+                <span className="rec-detail-label">📋 Rationale</span>
+                <p className="rec-detail-text">{rec.rationale}</p>
+              </div>
+            )}
+            {rec.expected_impact && (
+              <div className="rec-detail">
+                <span className="rec-detail-label">🎯 Expected Impact</span>
+                <p className="rec-detail-text">{rec.expected_impact}</p>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
 
-function InsightList({ items, icon, color }) {
+function InsightList({ items, color }) {
   if (!items?.length) return null;
   return (
-    <ul className="insight-list">
+    <motion.ul 
+      className="insight-list"
+      initial="hidden"
+      animate="show"
+      variants={{
+        hidden: { opacity: 0 },
+        show: { opacity: 1, transition: { staggerChildren: 0.05 } }
+      }}
+    >
       {items.map((item, i) => (
-        <li key={i} className="insight-item">
-          <span className="insight-dot" style={{ background: color }} />
+        <motion.li 
+          key={i} 
+          className="insight-item"
+          variants={{
+            hidden: { opacity: 0, x: -10 },
+            show: { opacity: 1, x: 0 }
+          }}
+        >
+          <span className="insight-dot" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
           <span className="insight-text">{item}</span>
-        </li>
+        </motion.li>
       ))}
-    </ul>
+    </motion.ul>
   );
 }
 
@@ -90,7 +117,7 @@ export default function RecommendationsPanel({ recommendations, loading }) {
       <div className="rec-panel">
         <div className="rec-loading">
           <div className="rec-loading-spinner" />
-          <p>Generating AI recommendations…</p>
+          <p>Analyzing context & generating insights…</p>
         </div>
       </div>
     );
@@ -98,11 +125,19 @@ export default function RecommendationsPanel({ recommendations, loading }) {
 
   if (!recommendations) {
     return (
-      <div className="rec-panel rec-panel--empty">
-        <div className="rec-empty-icon">💡</div>
-        <p className="rec-empty-title">No recommendations yet</p>
-        <p className="rec-empty-hint">Upload a file to receive AI-powered business insights</p>
-      </div>
+      <motion.div 
+        className="rec-panel rec-panel--empty"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4 }}
+      >
+        <svg className="rec-empty-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+        <p className="rec-empty-title">Awaiting AI Analysis</p>
+        <p className="rec-empty-hint">Once processing is complete, actionable insights will drop here.</p>
+      </motion.div>
     );
   }
 
@@ -116,28 +151,38 @@ export default function RecommendationsPanel({ recommendations, loading }) {
   } = recommendations;
 
   const sections = [
-    { id: 'insights',    label: 'Insights',    count: key_insights.length },
-    { id: 'recs',        label: 'Actions',     count: recs.length },
+    { id: 'insights',    label: 'Key Insights',    count: key_insights.length },
+    { id: 'recs',        label: 'Action Plan',     count: recs.length },
     { id: 'opps',        label: 'Opportunities', count: opportunities.length },
-    { id: 'risks',       label: 'Risks',       count: risks_and_concerns.length },
+    { id: 'risks',       label: 'Risk Factors',       count: risks_and_concerns.length },
   ].filter(s => s.count > 0);
 
   return (
     <div className="rec-panel">
       {/* Executive Summary */}
       {executive_summary && (
-        <div className="exec-summary">
+        <motion.div 
+          className="exec-summary"
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+        >
           <div className="exec-summary-header">
             <span className="exec-icon">⚡</span>
-            <span className="exec-label">Executive Summary</span>
+            <span className="exec-label">Strategic Summary</span>
           </div>
           <p className="exec-text">{executive_summary}</p>
-        </div>
+        </motion.div>
       )}
 
       {/* Section Tabs */}
       {sections.length > 0 && (
-        <div className="rec-tabs">
+        <motion.div 
+          className="rec-tabs"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+        >
           {sections.map((s) => (
             <button
               key={s.id}
@@ -148,50 +193,63 @@ export default function RecommendationsPanel({ recommendations, loading }) {
               <span className="rec-tab-count">{s.count}</span>
             </button>
           ))}
-        </div>
+        </motion.div>
       )}
 
       {/* Section Content */}
-      <div className="rec-section-content animate-fade-in">
+      <AnimatePresence mode="wait">
+        <motion.div 
+          key={activeSection}
+          className="rec-section-content"
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -10 }}
+          transition={{ duration: 0.2 }}
+        >
+          {activeSection === 'insights' && (
+            <div className="rec-section">
+              <InsightList items={key_insights} color="var(--accent-purple)" />
+            </div>
+          )}
 
-        {activeSection === 'insights' && (
-          <div className="rec-section">
-            <InsightList items={key_insights} color="var(--accent-blue)" />
-          </div>
-        )}
+          {activeSection === 'recs' && (
+            <div className="rec-section">
+              {recs.map((rec, i) => (
+                <RecommendationCard key={i} rec={rec} index={i} />
+              ))}
+            </div>
+          )}
 
-        {activeSection === 'recs' && (
-          <div className="rec-section">
-            {recs.map((rec, i) => (
-              <RecommendationCard key={i} rec={rec} index={i} />
-            ))}
-          </div>
-        )}
+          {activeSection === 'opps' && (
+            <div className="rec-section">
+              <InsightList items={opportunities} color="var(--accent-cyan-soft)" />
+            </div>
+          )}
 
-        {activeSection === 'opps' && (
-          <div className="rec-section">
-            <InsightList items={opportunities} color="var(--accent-green)" />
-          </div>
-        )}
-
-        {activeSection === 'risks' && (
-          <div className="rec-section">
-            <InsightList items={risks_and_concerns} color="var(--accent-rose)" />
-          </div>
-        )}
-      </div>
+          {activeSection === 'risks' && (
+            <div className="rec-section">
+              <InsightList items={risks_and_concerns} color="var(--accent-rose)" />
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Next Steps */}
       {next_steps?.length > 0 && (
-        <div className="next-steps">
-          <p className="next-steps-label">🚀 Next Steps</p>
+        <motion.div 
+          className="next-steps"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <span className="next-steps-label">Immediate Next Steps</span>
           {next_steps.map((step, i) => (
             <div key={i} className="next-step-item">
               <span className="next-step-num">{i + 1}</span>
               <span className="next-step-text">{step}</span>
             </div>
           ))}
-        </div>
+        </motion.div>
       )}
     </div>
   );

@@ -1,0 +1,9 @@
+node_modules/
+venv/
+.env
+backend/data/uploads/
+backend/data/vector_store/
+__pycache__/
+*.pyc
+frontend/build/
+dist/
