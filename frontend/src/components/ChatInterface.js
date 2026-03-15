@@ -6,6 +6,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { motion, AnimatePresence } from 'framer-motion';
 import './ChatInterface.css';
 
 const SUGGESTED_QUERIES = [
@@ -20,7 +21,14 @@ const SUGGESTED_QUERIES = [
 
 function TypingIndicator() {
   return (
-    <div className="message message--assistant message--typing">
+    <motion.div 
+      className="message message--assistant message--typing"
+      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{ duration: 0.3 }}
+      layout
+    >
       <div className="message-avatar message-avatar--ai">
         <span>AI</span>
       </div>
@@ -29,7 +37,7 @@ function TypingIndicator() {
           <span /><span /><span />
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -52,7 +60,13 @@ function SourceCitations({ sources }) {
 function Message({ msg }) {
   const isUser = msg.role === 'user';
   return (
-    <div className={`message message--${isUser ? 'user' : 'assistant'} animate-fade-in`}>
+    <motion.div 
+      className={`message message--${isUser ? 'user' : 'assistant'}`}
+      initial={{ opacity: 0, y: 20, scale: 0.95, filter: 'blur(4px)' }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      transition={{ duration: 0.4, type: 'spring', damping: 24, stiffness: 280 }}
+      layout
+    >
       {!isUser && (
         <div className="message-avatar message-avatar--ai">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -62,7 +76,12 @@ function Message({ msg }) {
         </div>
       )}
       <div className="message-content">
-        <div className="message-bubble">
+        <motion.div 
+          className="message-bubble"
+          initial={!isUser ? { boxShadow: "0 0 30px rgba(123, 97, 255, 0.5)" } : {}}
+          animate={!isUser ? { boxShadow: "0 4px 20px rgba(0, 0, 0, 0.2)" } : {}}
+          transition={{ duration: 2, ease: "easeOut", delay: 0.2 }}
+        >
           {isUser ? (
             <p className="message-text">{msg.content}</p>
           ) : (
@@ -70,7 +89,7 @@ function Message({ msg }) {
               <ReactMarkdown>{msg.content}</ReactMarkdown>
             </div>
           )}
-        </div>
+        </motion.div>
         {msg.sources && <SourceCitations sources={msg.sources} />}
         {msg.timestamp && (
           <span className="message-time">
@@ -86,7 +105,7 @@ function Message({ msg }) {
           </svg>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -139,7 +158,7 @@ export default function ChatInterface({
             <h3 className="chat-title">Insight AI</h3>
             <div className={`chat-status ${hasFile ? 'chat-status--active' : ''}`}>
               <span className="chat-status-dot" />
-              {hasFile ? 'Analyzing' : 'Waiting for file'}
+              {hasFile ? 'Analyzing' : 'Ready for queries'}
             </div>
           </div>
         </div>
@@ -157,7 +176,12 @@ export default function ChatInterface({
       {/* Messages Area */}
       <div className="chat-messages">
         {messages.length === 0 ? (
-          <div className="chat-welcome">
+          <motion.div 
+            className="chat-welcome"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}
+          >
             <div className="chat-welcome-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
                 <path strokeLinecap="round" strokeLinejoin="round"
@@ -165,33 +189,39 @@ export default function ChatInterface({
               </svg>
             </div>
             <h3 className="chat-welcome-title">
-              {hasFile ? `Analyzing ${currentFile?.name}` : 'Upload a file to begin'}
+              {hasFile ? `Analyzing ${currentFile?.name}` : 'Upload a dataset to begin'}
             </h3>
             <p className="chat-welcome-subtitle">
               {hasFile
                 ? 'Ask any question about your data — I\'ll provide insights, statistics, and recommendations.'
-                : 'I can analyze CSV, Excel, PDF, DOCX, and TXT files using AI.'}
+                : 'I can analyze CSV, Excel, PDF, DOCX, and TXT files using advanced AI.'}
             </p>
             {hasFile && (
               <div className="suggested-queries">
                 <p className="suggested-label">Try asking:</p>
                 <div className="suggested-chips">
                   {SUGGESTED_QUERIES.map((q, i) => (
-                    <button key={i} className="suggested-chip" onClick={() => handleSuggest(q)}>
+                    <motion.button 
+                      key={i} 
+                      className="suggested-chip" 
+                      onClick={() => handleSuggest(q)}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
                       {q}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
             )}
-          </div>
+          </motion.div>
         ) : (
-          <>
+          <AnimatePresence>
             {messages.map((msg, i) => (
               <Message key={i} msg={msg} />
             ))}
-            {loading && <TypingIndicator />}
-          </>
+            {loading && <TypingIndicator key="typing" />}
+          </AnimatePresence>
         )}
         <div ref={bottomRef} />
       </div>
@@ -200,7 +230,7 @@ export default function ChatInterface({
       <div className="chat-input-area">
         {!hasFile && (
           <div className="chat-input-overlay">
-            Upload a file above to start chatting
+            Upload a file via the sidebar to start chatting
           </div>
         )}
         <div className={`chat-input-wrapper ${!hasFile ? 'chat-input-wrapper--disabled' : ''}`}>

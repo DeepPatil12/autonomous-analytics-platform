@@ -1,5 +1,8 @@
 .env
 backend/.env
+node_modules/
+frontend/node_modules/
+venv/
 __pycache__/
 *.pyc
 backend/app/__pycache__/
@@ -7,9 +10,11 @@ backend/app/agents/__pycache__/
 backend/app/models/__pycache__/
 backend/app/routes/__pycache__/
 backend/app/utils/__pycache__/
-venv/
 backend/backend_app.log
 backend/data/
-frontend/node_modules/
+backend/data/uploads/
+backend/data/vector_store/
+frontend/build/
+dist/
 test_upload.txt
 backend/tmp_test.py
