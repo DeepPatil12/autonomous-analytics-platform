@@ -5,6 +5,7 @@ Reads from environment variables with sensible defaults.
 
 import os
 from pydantic_settings import BaseSettings
+from pydantic import ConfigDict
 from functools import lru_cache
 
 
@@ -42,10 +43,11 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     secret_key: str = "change-this-in-production"
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        extra = "ignore"
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
 
 @lru_cache()

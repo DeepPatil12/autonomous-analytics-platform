@@ -7,8 +7,8 @@ based on the structured analysis output from the Data Analyst Agent.
 import json
 import logging
 from typing import Any, Dict, List, Optional
-from langchain.prompts import ChatPromptTemplate
-from langchain.schema import SystemMessage, HumanMessage
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.messages import SystemMessage, HumanMessage
 
 from app.utils.embedding_utils import get_llm
 

@@ -98,7 +98,7 @@ class FileProcessingAgent:
         for col in df.columns:
             if any(kw in col.lower() for kw in date_keywords) and df[col].dtype == object:
                 try:
-                    df[col] = pd.to_datetime(df[col], infer_datetime_format=True, errors="ignore")
+                    df[col] = pd.to_datetime(df[col], errors="ignore")
                 except Exception:
                     pass
 
