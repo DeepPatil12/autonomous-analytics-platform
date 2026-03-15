@@ -5,10 +5,9 @@ Handles chat history, analysis results, and file metadata persistence.
 
 import motor.motor_asyncio
 from pymongo import ASCENDING, DESCENDING
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Any, Dict, List
 from pydantic import BaseModel, Field
-from bson import ObjectId
 import logging
 
 from app.config import settings
@@ -51,27 +50,12 @@ async def close_database():
 
 # ─── Pydantic Models ──────────────────────────────────────────────────────────
 
-class PyObjectId(ObjectId):
-    @classmethod
-    def __get_validators__(cls):
-        yield cls.validate
-
-    @classmethod
-    def validate(cls, v):
-        if not ObjectId.is_valid(v):
-            raise ValueError("Invalid ObjectId")
-        return ObjectId(v)
-
-    @classmethod
-    def __modify_schema__(cls, field_schema):
-        field_schema.update(type="string")
-
 
 class ChatMessage(BaseModel):
     session_id: str
     role: str  # "user" | "assistant"
     content: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 
@@ -85,7 +69,7 @@ class AnalysisResult(BaseModel):
     charts: List[Dict[str, Any]] = Field(default_factory=list)
     insights: List[str] = Field(default_factory=list)
     recommendations: List[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class FileMetadata(BaseModel):
@@ -96,14 +80,14 @@ class FileMetadata(BaseModel):
     file_size: int
     processed: bool = False
     analysis_id: Optional[str] = None
-    uploaded_at: datetime = Field(default_factory=datetime.utcnow)
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # ─── Database Operations ──────────────────────────────────────────────────────
 
 async def save_chat_message(message: ChatMessage) -> str:
     db = get_database()
-    doc = message.dict()
+    doc = message.model_dump()
     result = await db.chat_history.insert_one(doc)
     return str(result.inserted_id)
 
@@ -119,7 +103,7 @@ async def get_chat_history(session_id: str, limit: int = 50) -> List[Dict]:
 
 async def save_analysis_result(result: AnalysisResult) -> str:
     db = get_database()
-    doc = result.dict()
+    doc = result.model_dump()
     await db.analysis_results.replace_one(
         {"analysis_id": result.analysis_id},
         doc,
@@ -147,7 +131,7 @@ async def get_session_analysis(session_id: str) -> Optional[Dict]:
 
 async def save_file_metadata(metadata: FileMetadata) -> str:
     db = get_database()
-    doc = metadata.dict()
+    doc = metadata.model_dump()
     result = await db.file_metadata.insert_one(doc)
     return str(result.inserted_id)
 

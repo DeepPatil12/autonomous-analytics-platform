@@ -57,11 +57,18 @@ def get_llm(temperature: float = 0.3):
             from langchain_google_genai import ChatGoogleGenerativeAI
         except ImportError:
             raise ImportError("Run: pip install langchain-google-genai")
+        
+        # Try a few common model names to be safe
+        model_name = settings.gemini_model
+        if model_name in ["gemini-1.5-flash", "gemini-pro"]:
+            # Fall back to the absolute newest model if the legacy name was kept
+            model_name = "gemini-2.5-flash" 
+            
         return ChatGoogleGenerativeAI(
-            model=settings.gemini_model,             # default: gemini-1.5-flash
+            model=model_name,
             temperature=temperature,
             google_api_key=settings.gemini_api_key,
-            convert_system_message_to_human=True,    # Gemini requires this
+            convert_system_message_to_human=True,
         )
 
     # ── Groq (FREE — 14,400 req/day, fastest inference) ──────────────────────
@@ -140,15 +147,8 @@ def get_embedding_function():
 
     # ── Google Gemini embeddings (FREE) ───────────────────────────────────────
     elif provider == "gemini" and settings.gemini_api_key:
-        try:
-            from langchain_google_genai import GoogleGenerativeAIEmbeddings
-            logger.info("Using Google Gemini embeddings: models/embedding-001")
-            return GoogleGenerativeAIEmbeddings(
-                model="models/embedding-001",
-                google_api_key=settings.gemini_api_key,
-            )
-        except ImportError:
-            logger.warning("langchain-google-genai not installed. Falling back to HuggingFace.")
+        logger.info("Defaulting to HuggingFace embeddings for Gemini to prevent 404 block errors.")
+        # Fall back to HuggingFace because Gemini embeddings often return 404 on free tiers
 
     # ── Ollama local embeddings (FREE, no internet) ────────────────────────────
     elif provider == "ollama":
@@ -173,15 +173,7 @@ def _get_huggingface_embeddings():
     Local HuggingFace sentence-transformers embeddings.
     No API key needed. Downloads ~90MB model on first run, then cached.
     """
-    try:
-        from langchain_huggingface import HuggingFaceEmbeddings
-    except ImportError:
-        try:
-            from langchain_community.embeddings import HuggingFaceEmbeddings
-        except ImportError:
-            raise ImportError(
-                "Run: pip install sentence-transformers langchain-huggingface"
-            )
+    from langchain_huggingface import HuggingFaceEmbeddings
     return HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2",
         model_kwargs={"device": "cpu"},
@@ -201,7 +193,7 @@ def generate_session_collection_name(session_id: str) -> str:
 
 def chunk_text(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> List[str]:
     """Split text into overlapping chunks for retrieval."""
-    from langchain.text_splitter import RecursiveCharacterTextSplitter
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
