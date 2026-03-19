@@ -14,6 +14,8 @@ import os
 from app.config import settings
 from app.routes.upload_routes import router as upload_router
 from app.routes.query_routes import router as query_router
+from app.routes.storyline_routes import router as storyline_router
+from app.routes.presentation_routes import router as presentation_router
 from app.models.mongo_models import init_indexes, close_database
 
 # Configure logging
@@ -86,6 +88,8 @@ def create_app() -> FastAPI:
     # Mount routers
     app.include_router(upload_router)
     app.include_router(query_router)
+    app.include_router(storyline_router)
+    app.include_router(presentation_router)
 
     # Health check
     @app.get("/health", tags=["System"])

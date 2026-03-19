@@ -9,7 +9,8 @@ import FileUploader from '../components/FileUploader';
 import ChatInterface from '../components/ChatInterface';
 import ChartViewer from '../components/ChartViewer';
 import RecommendationsPanel from '../components/RecommendationsPanel';
-import { uploadFile, sendQuery, getChatHistory } from '../api';
+import StorylineViewer from '../components/StorylineViewer';
+import { uploadFile, sendQuery, getChatHistory, generatePresentation } from '../api';
 import './Dashboard.css';
 
 const SESSION_STORAGE_KEY = 'analytics_session_id';
@@ -23,30 +24,47 @@ function getOrCreateSessionId() {
   return sid;
 }
 
+function StatsBadge({ analysis }) {
+  if (!analysis?.summary) return null;
+  const { total_rows, total_columns } = analysis.summary;
+  if (!total_rows) return null;
+  return (
+    <div className="stats-badge">
+      <span className="stats-item">
+        <span className="stats-val">{total_rows?.toLocaleString()}</span>
+        <span className="stats-lbl">rows</span>
+      </span>
+      <span className="stats-sep" />
+      <span className="stats-item">
+        <span className="stats-val">{total_columns}</span>
+        <span className="stats-lbl">cols</span>
+      </span>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const [sessionId] = useState(getOrCreateSessionId);
   const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'reports'
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [rightPanel, setRightPanel] = useState('chat');    // 'chat' | 'charts' | 'insights'
 
   // File & upload state
-  const [currentFile, setCurrentFile]       = useState(null);
-  const [uploading, setUploading]           = useState(false);
+  const [currentFile, setCurrentFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadError, setUploadError]       = useState('');
+  const [uploadError, setUploadError] = useState('');
 
   // Analysis state
-  const [analysis, setAnalysis]               = useState(null);
-  const [charts, setCharts]                   = useState([]);
+  const [analysis, setAnalysis] = useState(null);
+  const [charts, setCharts] = useState([]);
   const [recommendations, setRecommendations] = useState(null);
-  const [queryCharts, setQueryCharts]         = useState([]);
+  const [queryCharts, setQueryCharts] = useState([]);
+  const [pptLoading, setPptLoading] = useState(false);
 
   // Chat state
-  const [messages, setMessages]   = useState([]);
-  const [querying, setQuerying]   = useState(false);
-  const [queryError, setQueryError] = useState('');
-
-  // Mobile toggle state
-  const [mobileView, setMobileView] = useState('main'); // 'main' | 'chat'
+  const [messages, setMessages] = useState([]);
+  const [querying, setQuerying] = useState(false);
+  const [, setQueryError] = useState('');
 
   // Load history on mount
   useEffect(() => {
@@ -56,7 +74,7 @@ export default function Dashboard() {
           setMessages(data.messages);
         }
       })
-      .catch(() => {}); // silent
+      .catch(() => { }); // silent
   }, [sessionId]);
 
   // ── Upload Handler ─────────────────────────────────────────────────────
@@ -87,6 +105,7 @@ export default function Dashboard() {
         timestamp: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, welcomeMsg]);
+      setRightPanel('chat');
 
     } catch (err) {
       setUploadError(err.message || 'Upload failed. Please try again.');
@@ -120,6 +139,7 @@ export default function Dashboard() {
 
       if (result.charts?.length) {
         setQueryCharts(result.charts);
+        setRightPanel('charts');
       }
 
     } catch (err) {
@@ -134,191 +154,208 @@ export default function Dashboard() {
     }
   }, [sessionId, querying]);
 
+  const handleGeneratePPT = async () => {
+    if (!analysis || pptLoading) return;
+    setPptLoading(true);
+    try {
+      await generatePresentation(sessionId);
+    } catch (err) {
+      alert('PPT generation failed: ' + (err.message || 'Unknown error'));
+    } finally {
+      setPptLoading(false);
+    }
+  };
+
   const displayCharts = queryCharts.length ? queryCharts : charts;
 
   return (
     <div className="dashboard">
-      <div className="bg-mesh" />
-
-      {/* ── 1. LEFT NAVIGATION RAIL ────────────────────────────────────────── */}
-      <motion.nav 
-        className={`left-rail ${isSidebarCollapsed ? 'left-rail--collapsed' : ''}`}
-        initial={{ x: -280, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-      >
-        <div className="brand">
-          <div className="brand-left">
-            <div className="brand-logo">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                <polyline points="2 17 12 22 22 17"></polyline>
-                <polyline points="2 12 12 17 22 12"></polyline>
-              </svg>
-            </div>
-            <span className="brand-text">DataFlow</span>
-          </div>
-          <button className="rail-toggle-btn" onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: isSidebarCollapsed ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s' }}>
-              <polyline points="15 18 9 12 15 6"></polyline>
+      {/* ── Top Navigation ──────────────────────────────────────────── */}
+      <header className="navbar">
+        <div className="navbar-brand">
+          <div className="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path strokeLinecap="round" strokeLinejoin="round"
+                d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3" />
             </svg>
-          </button>
+          </div>
+          <span className="brand-name">DATAFLOW</span>
         </div>
 
-        <div className="nav-menu">
-          <motion.button whileTap={{ scale: 0.95 }} className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => { setActiveTab('dashboard'); setMobileView('main'); }}>
-            {activeTab === 'dashboard' && <motion.div layoutId="nav-bg" className="nav-item-active-bg" />}
-            <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-            <span className="nav-text">Dashboard</span>
-          </motion.button>
-          <motion.button whileTap={{ scale: 0.95 }} className={`nav-item ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => { setActiveTab('reports'); setMobileView('main'); }}>
-            {activeTab === 'reports' && <motion.div layoutId="nav-bg" className="nav-item-active-bg" />}
-            <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span className="nav-text">Reports</span>
-          </motion.button>
-          <motion.button whileTap={{ scale: 0.95 }} className={`nav-item ${mobileView === 'chat' ? 'active' : ''}`} onClick={() => setMobileView('chat')} style={{ display: 'none' /* Handled in CSS media query for mobile */ }}>
-             <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-             <span className="nav-text">AI Assistant</span>
-          </motion.button>
-        </div>
-
-        <div className="rail-upload-widget">
-          <FileUploader
-            onUpload={handleUpload}
-            uploading={uploading}
-            uploadProgress={uploadProgress}
-            currentFile={currentFile}
-            error={uploadError}
-          />
-        </div>
-      </motion.nav>
-
-      {/* ── Main Layout Wrapper ────────────────────────────────────────────── */}
-      <main className="main-content">
-        
-        {/* ── 2. TOP PRODUCT BAR ─────────────────────────────────────────── */}
-        <motion.header 
-          className="top-bar"
-          initial={{ y: -72, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
-        >
-          <div className="search-wrapper">
-            <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="text" className="search-input" placeholder="Search analytics, charts, or ask AI..." />
-          </div>
-
-          <div className="top-bar-right">
-            {analysis?.summary && (
-              <div className="top-stats">
-                <div className="top-stat-item">
-                  <span className="top-stat-val">{analysis.summary.total_rows?.toLocaleString() || 0}</span>
-                  <span className="top-stat-lbl">Rows</span>
-                </div>
-                <div className="top-stat-item">
-                  <span className="top-stat-val">{analysis.summary.total_columns || 0}</span>
-                  <span className="top-stat-lbl">Cols</span>
-                </div>
-              </div>
-            )}
-            <button className="btn-primary" onClick={() => {
-              setCurrentFile(null); setAnalysis(null); setCharts([]); setRecommendations(null); setMessages([]); setQueryCharts([]); setActiveTab('dashboard');
-            }}>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              New Analysis
-            </button>
-            <button className="icon-btn">
-              <div className="notification-dot" />
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-            </button>
-            <button className="avatar-btn">
-              <div className="avatar-inner">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{color: 'var(--text-secondary)'}}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              </div>
-            </button>
-          </div>
-        </motion.header>
-
-        <div className="content-area">
-          {/* ── 3. MAIN ANALYTICS GRID ───────────────────────────────────── */}
-          <div className="analytics-grid" style={{ display: mobileView === 'main' ? 'flex' : 'none' }}>
-            <motion.div 
-              className="greeting-sec"
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              <h2 className="greeting-title">
-                {activeTab === 'dashboard' ? 'Insight Dashboard' : 'Analysis Reports'}
-              </h2>
-              <p className="greeting-subtitle text-muted">
-                {activeTab === 'dashboard' ? 'Overview of your uploaded data and generated visualizations.' : 'Detailed statistical analysis and metadata.'}
-              </p>
-            </motion.div>
-
-            {activeTab === 'dashboard' ? (
-              <>
-                {(!currentFile && !analysis && !uploading) ? (
-                  <motion.div 
-                    className="empty-dashboard"
-                    initial={{ scale: 0.95, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <div className="empty-content">
-                      <div className="empty-illustration">
-                        <div className="ill-circle ill-circle-1" />
-                        <div className="ill-circle ill-circle-2" />
-                        <div className="ill-circle ill-circle-3">
-                           <svg className="ill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                        </div>
-                      </div>
-                      <h3 style={{ marginBottom: '8px' }}>No Data Source Connected</h3>
-                      <p className="text-muted" style={{ marginBottom: '24px' }}>Upload a dataset through the sidebar to start generating intelligent insights and visualizations automatically.</p>
-                      <label className="btn-primary" style={{ display: 'inline-flex', cursor: 'pointer', maxWidth: '200px', margin: '0 auto' }}>
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                        Upload Dataset
-                        {/* Hidden input to hack the file selector if needed, though we rely on FileUploader */}
-                      </label>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div 
-                    className="grid-content"
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.2 }}
-                    style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
-                  >
-                    <ChartViewer charts={displayCharts} loading={uploading} />
-                    {(recommendations || uploading) && (
-                       <RecommendationsPanel recommendations={recommendations} loading={uploading} />
-                    )}
-                  </motion.div>
-                )}
-              </>
-            ) : (
-              <ReportsView analysis={analysis} charts={charts} recommendations={recommendations} />
-            )}
-          </div>
-
-          {/* ── 4. RIGHT AI ASSISTANT PANEL ─────────────────────────────── */}
-          <motion.aside 
-            className="right-panel"
-            initial={{ x: 380, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
-            style={{ display: (typeof window !== 'undefined' && window.innerWidth <= 900) ? (mobileView === 'chat' ? 'flex' : 'none') : 'flex' }}
+        <nav className="navbar-nav">
+          <button
+            className={`nav-btn ${activeTab === 'dashboard' ? 'nav-btn--active' : ''}`}
+            onClick={() => setActiveTab('dashboard')}
           >
-            <div className="panel-header">
-              <div className="ai-icon-wrap">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-              </div>
-              <h2 className="panel-title">Insight AI</h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path strokeLinecap="round" strokeLinejoin="round"
+                d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+            </svg>
+            Dashboard
+          </button>
+          <button
+            className={`nav-btn ${activeTab === 'reports' ? 'nav-btn--active' : ''}`}
+            onClick={() => setActiveTab('reports')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path strokeLinecap="round" strokeLinejoin="round"
+                d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+            Reports
+          </button>
+        </nav>
+
+        <div className="navbar-right">
+          {analysis && <StatsBadge analysis={analysis} />}
+          <button className="new-analysis-btn" onClick={() => {
+            setCurrentFile(null);
+            setAnalysis(null);
+            setCharts([]);
+            setRecommendations(null);
+            setMessages([]);
+            setQueryCharts([]);
+          }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            New Analysis
+          </button>
+          <div className="user-avatar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path strokeLinecap="round" strokeLinejoin="round"
+                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Main Layout ─────────────────────────────────────────────── */}
+      {activeTab === 'dashboard' ? (
+        <main className="dashboard-main">
+          {/* LEFT COLUMN */}
+          <aside className="left-col">
+            <section className="panel panel--upload">
+              <h2 className="panel-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path strokeLinecap="round" strokeLinejoin="round"
+                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                Upload File
+              </h2>
+              <FileUploader
+                onUpload={handleUpload}
+                uploading={uploading}
+                uploadProgress={uploadProgress}
+                currentFile={currentFile}
+              />
+              {uploadError && (
+                <div className="error-banner">⚠️ {uploadError}</div>
+              )}
+              {analysis && (
+                <button
+                  onClick={handleGeneratePPT}
+                  disabled={pptLoading}
+                  style={{
+                    marginTop: 12, width: '100%', padding: '9px 0',
+                    background: pptLoading ? 'var(--bg-elevated)' : 'rgba(16,185,129,0.08)',
+                    border: '1px solid rgba(16,185,129,0.3)',
+                    borderRadius: 'var(--radius-md)',
+                    color: pptLoading ? 'var(--text-muted)' : 'var(--accent-green)',
+                    fontSize: 13, fontWeight: 600,
+                    cursor: pptLoading ? 'not-allowed' : 'pointer',
+                    display: 'flex', alignItems: 'center',
+                    justifyContent: 'center', gap: 7,
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  {pptLoading ? '⏳ Generating…' : '📊 Generate Presentation (.pptx)'}
+                </button>
+              )}
+            </section>
+
+            {/* Right panel switcher on mobile / below upload on desktop */}
+            <div className="mobile-panel-tabs">
+              <button className={`mobile-tab ${rightPanel === 'chat' ? 'mobile-tab--active' : ''}`}
+                onClick={() => setRightPanel('chat')}>Chat</button>
+              <button className={`mobile-tab ${rightPanel === 'charts' ? 'mobile-tab--active' : ''}`}
+                onClick={() => setRightPanel('charts')}>Charts</button>
+              <button className={`mobile-tab ${rightPanel === 'insights' ? 'mobile-tab--active' : ''}`}
+                onClick={() => setRightPanel('insights')}>Insights</button>
             </div>
-            <div className="panel-body">
+          </aside>
+
+          {/* CENTER / MAIN PANEL */}
+          <section className="center-col">
+            <div className="center-tabs">
+              <button
+                className={`center-tab ${rightPanel === 'charts' ? 'center-tab--active' : ''}`}
+                onClick={() => setRightPanel('charts')}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path strokeLinecap="round" strokeLinejoin="round"
+                    d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                </svg>
+                Visualizations
+                {displayCharts.length > 0 && (
+                  <span className="tab-badge">{displayCharts.length}</span>
+                )}
+              </button>
+              <button
+                className={`center-tab ${rightPanel === 'insights' ? 'center-tab--active' : ''}`}
+                onClick={() => setRightPanel('insights')}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path strokeLinecap="round" strokeLinejoin="round"
+                    d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+                </svg>
+                AI Insights
+              </button>
+              <button
+                className={`center-tab ${rightPanel === 'storyline' ? 'center-tab--active' : ''}`}
+                onClick={() => setRightPanel('storyline')}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path strokeLinecap="round" strokeLinejoin="round"
+                    d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.966 8.966 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+                Storyline
+              </button>
+            </div>
+
+            <div className="center-panel-body">
+              {rightPanel === 'charts' && (
+                <ChartViewer charts={displayCharts} loading={uploading} file={currentFile} />
+              )}
+              {rightPanel === 'insights' && (
+                <RecommendationsPanel
+                  recommendations={recommendations}
+                  loading={uploading}
+                />
+              )}
+              {rightPanel === 'storyline' && (
+                <StorylineViewer
+                  sessionId={sessionId}
+                  hasFile={!!currentFile && !uploading}
+                />
+              )}
+            </div>
+          </section>
+
+          {/* RIGHT COLUMN — CHAT */}
+          <aside className="right-col">
+            <div className="center-tabs" style={{ justifyContent: 'flex-start' }}>
+              <button
+                className={`center-tab center-tab--active`}
+                style={{ flex: 1 }}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path strokeLinecap="round" strokeLinejoin="round"
+                    d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />
+                </svg>
+                Insight AI
+              </button>
+            </div>
+            <div className="chat-panel-body">
               <ChatInterface
                 messages={messages}
                 onSendMessage={handleSendMessage}
@@ -327,25 +364,26 @@ export default function Dashboard() {
                 currentFile={currentFile}
               />
             </div>
-          </motion.aside>
-        </div>
-
-      </main>
+          </aside>
+        </main>
+      ) : (
+        <ReportsView analysis={analysis} charts={charts} recommendations={recommendations} />
+      )}
     </div>
   );
 }
 
 // ── Reports Tab ──────────────────────────────────────────────────────────────
-function ReportsView({ analysis }) {
+function ReportsView({ analysis, charts, recommendations }) {
   if (!analysis) {
     return (
-      <motion.div className="empty-dashboard" initial={{opacity:0}} animate={{opacity:1}}>
+      <motion.div className="empty-dashboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <div className="empty-content">
           <div className="empty-illustration">
-             <div className="ill-circle ill-circle-1" />
-             <div className="ill-circle ill-circle-3"><svg className="ill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+            <div className="ill-circle ill-circle-1" />
+            <div className="ill-circle ill-circle-3"><svg className="ill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg></div>
           </div>
-          <h3 style={{marginBottom:'8px'}}>No Reports Available</h3>
+          <h3 style={{ marginBottom: '8px' }}>No Reports Available</h3>
           <p className="text-muted">Upload and analyze a file on the Dashboard to generate detailed reports.</p>
         </div>
       </motion.div>
@@ -357,49 +395,66 @@ function ReportsView({ analysis }) {
   const missing = analysis.missing_values || {};
 
   return (
-    <motion.div className="reports-view" initial={{opacity:0}} animate={{opacity:1}}>
-      <div className="glass-panel" style={{ padding: '24px', marginBottom: '24px' }}>
-         <h3 style={{ marginBottom: '16px' }}>Dataset Overview</h3>
-         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
-            <div><p className="text-muted" style={{fontSize: '11px', textTransform: 'uppercase'}}>Total Rows</p><p className="numeric-data" style={{fontSize: '20px', fontWeight: 600}}>{overview.total_rows?.toLocaleString()}</p></div>
-            <div><p className="text-muted" style={{fontSize: '11px', textTransform: 'uppercase'}}>Total Columns</p><p className="numeric-data" style={{fontSize: '20px', fontWeight: 600}}>{overview.total_columns}</p></div>
-            <div><p className="text-muted" style={{fontSize: '11px', textTransform: 'uppercase'}}>Duplicates</p><p className="numeric-data" style={{fontSize: '20px', fontWeight: 600}}>{overview.duplicate_rows ?? 0}</p></div>
-            <div><p className="text-muted" style={{fontSize: '11px', textTransform: 'uppercase'}}>Missing Data</p><p className="numeric-data" style={{fontSize: '20px', fontWeight: 600}}>{missing.total_missing_percentage ?? 0}%</p></div>
-         </div>
+    <div className="reports-view">
+      <div className="reports-header">
+        <h1 className="reports-title">Analysis Report</h1>
+        <span className="reports-file">{analysis.file_name}</span>
       </div>
 
-      {Object.keys(stats).length > 0 && (
-        <div className="glass-panel" style={{ padding: '0', overflow: 'hidden' }}>
-          <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--glass-border)' }}>
-             <h3 style={{fontSize: '14px', margin: 0}}>Statistical Summary</h3>
-          </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12px' }}>
-              <thead>
-                <tr>
-                  <th style={{ padding: '12px 24px', borderBottom: '1px solid var(--glass-border)', color: 'var(--text-muted)', fontWeight: 600 }}>Feature</th>
-                  <th style={{ padding: '12px 24px', borderBottom: '1px solid var(--glass-border)', color: 'var(--text-muted)', fontWeight: 600 }}>Mean</th>
-                  <th style={{ padding: '12px 24px', borderBottom: '1px solid var(--glass-border)', color: 'var(--text-muted)', fontWeight: 600 }}>Std Dev</th>
-                  <th style={{ padding: '12px 24px', borderBottom: '1px solid var(--glass-border)', color: 'var(--text-muted)', fontWeight: 600 }}>Min</th>
-                  <th style={{ padding: '12px 24px', borderBottom: '1px solid var(--glass-border)', color: 'var(--text-muted)', fontWeight: 600 }}>Max</th>
-                </tr>
-              </thead>
-              <tbody>
-                {Object.entries(stats).map(([col, s]) => (
-                  <tr key={col} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)' }}>
-                    <td style={{ padding: '12px 24px', fontWeight: 500 }}>{col}</td>
-                    <td className="numeric-data" style={{ padding: '12px 24px' }}>{s.mean != null ? Number(s.mean).toFixed(2) : '—'}</td>
-                    <td className="numeric-data" style={{ padding: '12px 24px' }}>{s.std != null ? Number(s.std).toFixed(2) : '—'}</td>
-                    <td className="numeric-data" style={{ padding: '12px 24px' }}>{s.min != null ? Number(s.min).toFixed(2) : '—'}</td>
-                    <td className="numeric-data" style={{ padding: '12px 24px' }}>{s.max != null ? Number(s.max).toFixed(2) : '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <div className="reports-grid">
+        {/* Overview */}
+        <div className="report-section">
+          <h3 className="report-section-title">Dataset Overview</h3>
+          <div className="report-table">
+            <div className="report-row"><span>Total Rows</span><strong>{overview.total_rows?.toLocaleString()}</strong></div>
+            <div className="report-row"><span>Total Columns</span><strong>{overview.total_columns}</strong></div>
+            <div className="report-row"><span>Duplicate Rows</span><strong>{overview.duplicate_rows ?? 0}</strong></div>
+            <div className="report-row"><span>Missing Data</span><strong>{missing.total_missing_percentage ?? 0}%</strong></div>
           </div>
         </div>
-      )}
-    </motion.div>
+
+        {/* Statistics */}
+        {Object.keys(stats).length > 0 && (
+          <div className="report-section report-section--wide">
+            <h3 className="report-section-title">Statistical Summary</h3>
+            <div className="stats-table-wrapper">
+              <table className="stats-table">
+                <thead>
+                  <tr>
+                    <th>Column</th>
+                    <th>Mean</th>
+                    <th>Std Dev</th>
+                    <th>Min</th>
+                    <th>Max</th>
+                    <th>Sum</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(stats).map(([col, s]) => (
+                    <tr key={col}>
+                      <td className="col-name">{col}</td>
+                      <td>{s.mean != null ? Number(s.mean).toFixed(2) : '—'}</td>
+                      <td>{s.std != null ? Number(s.std).toFixed(2) : '—'}</td>
+                      <td>{s.min != null ? Number(s.min).toFixed(2) : '—'}</td>
+                      <td>{s.max != null ? Number(s.max).toFixed(2) : '—'}</td>
+                      <td>{s.sum != null ? Number(s.sum).toLocaleString(undefined, { maximumFractionDigits: 0 }) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Recommendations Summary */}
+        {recommendations && (
+          <div className="report-section">
+            <h3 className="report-section-title">AI Recommendations</h3>
+            <RecommendationsPanel recommendations={recommendations} loading={false} />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
