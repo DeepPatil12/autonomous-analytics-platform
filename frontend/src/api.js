@@ -120,3 +120,38 @@ export const healthCheck = async () => {
 };
 
 export default api;
+
+/**
+ * Generate an AI storyline for the session's analysis.
+ * @param {string} sessionId
+ * @param {number} maxNodes
+ */
+export const generateStoryline = async (sessionId, maxNodes = 7) => {
+  const response = await api.post('/api/storyline/generate', {
+    session_id: sessionId,
+    max_nodes: maxNodes,
+  });
+  return response.data;
+};
+
+/**
+ * Generate and auto-download a .pptx presentation for the session.
+ * @param {string} sessionId
+ */
+export const generatePresentation = async (sessionId) => {
+  const response = await api.post(
+    '/api/presentation/generate',
+    { session_id: sessionId },
+    { responseType: 'blob' }
+  );
+  const url = window.URL.createObjectURL(new Blob([response.data]));
+  const link = document.createElement('a');
+  link.href = url;
+  const disposition = response.headers['content-disposition'] || '';
+  const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+  link.download = match ? match[1].replace(/['"]/g, '') : 'analytics_report.pptx';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+};

@@ -140,6 +140,7 @@ class OrchestratorAgent:
                 "analysis_id": analysis_id,
                 "document_chunks": ingest_result["total_chunks"],
                 "text_preview": text[:500],
+                "text_char_count": len(text),
             }
 
         return result
@@ -169,6 +170,22 @@ class OrchestratorAgent:
 
         file_type = session.get("file_type")
         filename = session.get("filename", "your file")
+
+        # ── Intent detection: PPT / Storyline ───────────────────────────
+        q_lower = query.lower()
+        if any(kw in q_lower for kw in ["ppt", "presentation", "slides", "powerpoint"]):
+            return {
+                "answer": "✅ Click the **Generate Presentation** button in the left panel to download your .pptx report with 10 slides.",
+                "charts": [],
+                "query_type": "ppt_redirect",
+            }
+        if any(kw in q_lower for kw in ["story", "storyline", "narrative", "explain data", "summarize insights"]):
+            return {
+                "answer": "✅ Click the **Storyline** tab in the centre panel to see your AI-narrated business story.",
+                "charts": [],
+                "query_type": "storyline_redirect",
+            }
+        # ── End intent detection ─────────────────────────────────────────
 
         if file_type == "structured":
             return self._handle_structured_query(query, session, filename)

@@ -1,0 +1,365 @@
+/* StorylineViewer & StoryNode Styles */
+
+/* ── Empty / Prompt States ───────────────────────────────────────────── */
+.storyline-empty,
+.storyline-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    gap: 12px;
+    height: 100%;
+}
+
+.storyline-empty-icon,
+.storyline-prompt-icon {
+    font-size: 44px;
+    margin-bottom: 4px;
+}
+
+.storyline-empty h3,
+.storyline-prompt-title {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: var(--text-primary);
+}
+
+.storyline-empty p,
+.storyline-prompt-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    max-width: 300px;
+    line-height: 1.6;
+}
+
+.storyline-error {
+    font-size: 12px;
+    color: var(--accent-rose);
+    background: rgba(244, 63, 94, 0.08);
+    border: 1px solid rgba(244, 63, 94, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    max-width: 320px;
+}
+
+.storyline-generate-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    transition: var(--transition);
+    margin-top: 8px;
+}
+
+.storyline-generate-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.storyline-generate-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+}
+
+/* ── Loading ─────────────────────────────────────────────────────────── */
+.storyline-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 64px 24px;
+}
+
+.storyline-loading-ring {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--bg-elevated);
+    border-top-color: var(--accent-blue);
+    border-right-color: var(--accent-purple);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+.storyline-loading-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+}
+
+.storyline-loading-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ── Full Storyline Layout ───────────────────────────────────────────── */
+.storyline-viewer {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 24px;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+.storyline-header {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.06), rgba(139, 92, 246, 0.06));
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+}
+
+.storyline-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.storyline-label {
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--accent-blue);
+    letter-spacing: 0.1em;
+}
+
+.storyline-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1px 8px;
+    border-radius: 99px;
+}
+
+.storyline-headline {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    line-height: 1.3;
+    margin-bottom: 6px;
+}
+
+.storyline-source {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+/* ── Narrative Blocks ────────────────────────────────────────────────── */
+.storyline-narrative {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.storyline-narrative--intro {
+    background: rgba(59, 130, 246, 0.05);
+    border-left: 3px solid var(--accent-blue);
+}
+
+.storyline-narrative--outro {
+    background: rgba(16, 185, 129, 0.05);
+    border-left: 3px solid var(--accent-green);
+}
+
+.narrative-tag {
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+}
+
+.storyline-narrative p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+}
+
+/* ── Node Thread ─────────────────────────────────────────────────────── */
+.storyline-thread {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Story Node Wrapper ───────────────────────────────────────────────── */
+.story-node-wrapper {
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+}
+
+/* ── Connector ───────────────────────────────────────────────────────── */
+.story-connector {
+    display: flex;
+    justify-content: flex-start;
+    padding-left: 28px;
+    height: 20px;
+}
+
+.story-connector-line {
+    width: 0;
+    height: 100%;
+    border-left: 2px dashed;
+    opacity: 0.5;
+}
+
+/* ── Story Node Card ──────────────────────────────────────────────────── */
+.story-node {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.story-node:hover {
+    border-color: color-mix(in srgb, var(--node-accent) 40%, transparent);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.story-node--expanded {
+    border-color: color-mix(in srgb, var(--node-accent) 40%, transparent);
+}
+
+/* Left accent bar */
+.story-node-bar {
+    width: 4px;
+    align-self: stretch;
+    flex-shrink: 0;
+}
+
+/* Position badge */
+.story-node-pos {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+    margin: 14px 8px 14px 10px;
+}
+
+.story-node-icon {
+    font-size: 18px;
+    margin: 14px 8px 14px 0;
+    flex-shrink: 0;
+}
+
+/* Node body */
+.story-node-body {
+    flex: 1;
+    padding: 12px 14px 12px 0;
+    min-width: 0;
+}
+
+.story-node-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.story-node-type {
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.story-node-severity {
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    padding: 1px 7px;
+    border-radius: 99px;
+    text-transform: uppercase;
+}
+
+.story-node-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+    line-height: 1.3;
+}
+
+.story-node-value {
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    margin-bottom: 6px;
+}
+
+.story-node-narration {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+.story-node-expand {
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--text-muted);
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+}
+
+.story-node-expand:hover {
+    color: var(--accent-blue);
+}
+
+.story-node-detail {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+}
+
+/* ── Regenerate Button ───────────────────────────────────────────────── */
+.storyline-regen-btn {
+    align-self: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 4px;
+}
+
+.storyline-regen-btn:hover {
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+}
