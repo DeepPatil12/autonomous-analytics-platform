@@ -8,6 +8,9 @@ from pydantic_settings import BaseSettings
 from pydantic import ConfigDict
 from functools import lru_cache
 
+# Find the backend directory (where .env is expected)
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENV_FILE = os.path.join(BACKEND_DIR, ".env")
 
 class Settings(BaseSettings):
     # LLM Configuration
@@ -31,10 +34,10 @@ class Settings(BaseSettings):
     mongodb_database: str = "analytics_platform"
 
     # ChromaDB
-    chromadb_path: str = "./data/vector_store"
+    chromadb_path: str = os.path.join(BACKEND_DIR, "data", "vector_store")
 
     # File Upload
-    upload_dir: str = "./data/uploads"
+    upload_dir: str = os.path.join(BACKEND_DIR, "data", "uploads")
     max_file_size_mb: int = 50
 
     # Server
@@ -44,7 +47,7 @@ class Settings(BaseSettings):
     secret_key: str = "change-this-in-production"
 
     model_config = ConfigDict(
-        env_file=".env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
     )

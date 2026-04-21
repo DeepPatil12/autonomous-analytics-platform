@@ -213,13 +213,25 @@ class OrchestratorAgent:
         )
 
         # Always get LLM answer for context-aware responses
-        llm_answer = self.recommendation_agent.answer_business_query(
-            query=query,
-            analysis=analysis,
-            filename=filename,
-        )
+        try:
+            llm_answer = self.recommendation_agent.answer_business_query(
+                query=query,
+                analysis=analysis,
+                filename=filename,
+            )
+        except Exception as e:
+            logger.warning(f"Orchestrator: LLM query failed, using rule-based fallback. Error: {e}")
+            llm_answer = None
 
-        answer = llm_answer if llm_answer else quick_answer or "Analysis complete — see charts."
+        if llm_answer:
+            answer = llm_answer
+        elif quick_answer:
+            logger.info("Orchestrator: Using rule-based quick answer.")
+            answer = quick_answer
+        else:
+            # Final fallback if both fail
+            logger.info("Orchestrator: Both LLM and rule-based failed, using generic fallback.")
+            answer = self.recommendation_agent._fallback_query_answer(query, analysis)
 
         # Build query-specific charts if relevant
         query_charts = self._build_query_charts(query, analysis)

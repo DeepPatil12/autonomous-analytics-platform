@@ -449,4 +449,18 @@ class DataAnalystAgent:
                 return "\n".join(results)
             return "Insufficient time-series data for trend analysis."
 
+        if "forecast" in q or "predict" in q or "future" in q or "next quarter" in q:
+            if trends:
+                results = ["Based on current trends, here is a simple projection:"]
+                for col, info in list(trends.items())[:3]:
+                    direction = info["direction"]
+                    pct = info.get("pct_change", 0)
+                    projection = "increase" if pct > 0 else "decrease"
+                    results.append(
+                        f"**{col}** is projected to {projection} by approximately **{abs(pct):.1f}%** "
+                        f"in the next period, continuing its current **{direction}** trajectory."
+                    )
+                return "\n".join(results)
+            return "Unable to generate forecast — no clear trends detected in the dataset."
+
         return ""

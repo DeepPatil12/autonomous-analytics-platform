@@ -1,0 +1,4 @@
+Provider: gemini
+Gemini Key: AIzaS... (length: 39)
+Import error: No module named 'langchain_google_genai'
+get_llm error: Run: pip install langchain-google-genai

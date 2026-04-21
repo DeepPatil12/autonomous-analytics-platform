@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\Users\athar\OneDrive\Desktop\sem6proj\latest\autonomous-analytics-platform\backend\test_gemini.py", line 3, in <module>
+    from app.config import settings
+  File "C:\Users\athar\OneDrive\Desktop\sem6proj\latest\autonomous-analytics-platform\backend\app\config.py", line 7, in <module>
+    from pydantic_settings import BaseSettings
+ModuleNotFoundError: No module named 'pydantic_settings'
