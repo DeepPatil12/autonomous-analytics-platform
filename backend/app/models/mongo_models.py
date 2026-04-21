@@ -67,7 +67,7 @@ class AnalysisResult(BaseModel):
     summary: Dict[str, Any] = Field(default_factory=dict)
     statistics: Dict[str, Any] = Field(default_factory=dict)
     charts: List[Dict[str, Any]] = Field(default_factory=list)
-    insights: List[str] = Field(default_factory=list)
+    insights: List[Any] = Field(default_factory=list)
     recommendations: List[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

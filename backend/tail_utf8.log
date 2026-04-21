@@ -1,0 +1,100 @@
+2026-04-21 12:13:54 | INFO     | app.agents.file_processor | FileProcessingAgent: Processing sample_business_data (1).csv (ext=.csv)
+2026-04-21 12:13:54 | INFO     | app.agents.file_processor | CSV loaded: 500 rows × 11 columns
+2026-04-21 12:13:54 | INFO     | app.agents.data_analyst | DataAnalystAgent: Analyzing sample_business_data (1).csv ((500, 11))
+2026-04-21 12:13:54 | INFO     | app.agents.recommendation | RecommendationAgent: Generating recommendations for sample_business_data (1).csv
+2026-04-21 12:13:54 | INFO     | app.utils.embedding_utils | Loading LLM provider: gemini
+2026-04-21 12:14:25 | INFO     | google_genai.models | AFC is enabled with max remote calls: 10.
+2026-04-21 12:14:26 | INFO     | httpx | HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent "HTTP/1.1 404 Not Found"
+2026-04-21 12:14:26 | ERROR    | app.agents.recommendation | Recommendation generation error: Error calling model 'gemini-1.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-04-21 12:14:26 | WARNING  | app.routes.upload_routes | Persistence error (non-fatal): 5 validation errors for AnalysisResult
+insights.0
+  Input should be a valid string [type=string_type, input_value={'title': 'Dataset Overvi...s.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.1
+  Input should be a valid string [type=string_type, input_value={'title': 'Data Quality A...s.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.2
+  Input should be a valid string [type=string_type, input_value={'title': 'CustomerID Tre...d.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.3
+  Input should be a valid string [type=string_type, input_value={'title': 'PurchaseAmount...d.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.4
+  Input should be a valid string [type=string_type, input_value={'title': 'LoyaltyPoints ...d.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+2026-04-21 12:15:02 | INFO     | app.main | Shutting down...
+2026-04-21 12:15:02 | INFO     | app.main | Goodbye!
+2026-04-21 12:17:22 | INFO     | app.main | Starting Autonomous Analytics Platform...
+2026-04-21 12:17:24 | INFO     | app.models.mongo_models | MongoDB indexes created successfully
+2026-04-21 12:17:24 | INFO     | app.main | MongoDB indexes initialized
+2026-04-21 12:17:24 | INFO     | app.main | Upload dir: ./data/uploads
+2026-04-21 12:17:24 | INFO     | app.main | ChromaDB path: ./data/vector_store
+2026-04-21 12:17:24 | INFO     | app.main | LLM provider: gemini
+2026-04-21 12:17:24 | INFO     | app.main | Platform ready
+2026-04-21 12:18:55 | INFO     | app.utils.file_utils | Saved file: data\uploads\2fe5405a-2180-4924-be4b-3d1284df03a8\sample_business_data__1__b052b6ed0ce9.csv (47382 bytes)
+2026-04-21 12:18:55 | INFO     | app.routes.upload_routes | Upload received: sample_business_data (1).csv (46.3 KB) for session 2fe5405a-2180-4924-be4b-3d1284df03a8
+2026-04-21 12:18:55 | INFO     | app.agents.orchestrator | Orchestrator: Processing upload 'sample_business_data (1).csv' for session 2fe5405a-2180-4924-be4b-3d1284df03a8
+2026-04-21 12:18:55 | INFO     | app.agents.file_processor | FileProcessingAgent: Processing sample_business_data (1).csv (ext=.csv)
+2026-04-21 12:18:55 | INFO     | app.agents.file_processor | CSV loaded: 500 rows × 11 columns
+2026-04-21 12:18:55 | INFO     | app.agents.data_analyst | DataAnalystAgent: Analyzing sample_business_data (1).csv ((500, 11))
+2026-04-21 12:18:55 | INFO     | app.agents.recommendation | RecommendationAgent: Generating recommendations for sample_business_data (1).csv
+2026-04-21 12:18:55 | INFO     | app.utils.embedding_utils | Loading LLM provider: gemini
+2026-04-21 12:19:26 | INFO     | google_genai.models | AFC is enabled with max remote calls: 10.
+2026-04-21 12:19:27 | INFO     | httpx | HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent "HTTP/1.1 404 Not Found"
+2026-04-21 12:19:27 | ERROR    | app.agents.recommendation | Recommendation generation error: Error calling model 'gemini-1.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-04-21 12:19:27 | WARNING  | app.routes.upload_routes | Persistence error (non-fatal): 5 validation errors for AnalysisResult
+insights.0
+  Input should be a valid string [type=string_type, input_value={'title': 'Dataset Overvi...s.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.1
+  Input should be a valid string [type=string_type, input_value={'title': 'Data Quality A...s.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.2
+  Input should be a valid string [type=string_type, input_value={'title': 'CustomerID Tre...d.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.3
+  Input should be a valid string [type=string_type, input_value={'title': 'PurchaseAmount...d.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+insights.4
+  Input should be a valid string [type=string_type, input_value={'title': 'LoyaltyPoints ...d.', 'impact': 'Medium'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.12/v/string_type
+2026-04-21 12:24:20 | INFO     | app.main | Shutting down...
+2026-04-21 12:24:21 | INFO     | app.main | Goodbye!
+2026-04-21 12:24:32 | INFO     | app.main | Starting Autonomous Analytics Platform...
+2026-04-21 12:24:34 | INFO     | app.models.mongo_models | MongoDB indexes created successfully
+2026-04-21 12:24:34 | INFO     | app.main | MongoDB indexes initialized
+2026-04-21 12:24:34 | INFO     | app.main | Upload dir: ./data/uploads
+2026-04-21 12:24:34 | INFO     | app.main | ChromaDB path: ./data/vector_store
+2026-04-21 12:24:34 | INFO     | app.main | LLM provider: gemini
+2026-04-21 12:24:34 | INFO     | app.main | Platform ready
+2026-04-21 12:26:12 | INFO     | app.utils.file_utils | Saved file: data\uploads\58c4a626-7dce-44ea-827c-83d6f30314b9\sample_business_data__1__6b1f79dd84b3.csv (47382 bytes)
+2026-04-21 12:26:12 | INFO     | app.routes.upload_routes | Upload received: sample_business_data (1).csv (46.3 KB) for session 58c4a626-7dce-44ea-827c-83d6f30314b9
+2026-04-21 12:26:12 | INFO     | app.agents.orchestrator | Orchestrator: Processing upload 'sample_business_data (1).csv' for session 58c4a626-7dce-44ea-827c-83d6f30314b9
+2026-04-21 12:26:12 | INFO     | app.agents.file_processor | FileProcessingAgent: Processing sample_business_data (1).csv (ext=.csv)
+2026-04-21 12:26:12 | INFO     | app.agents.file_processor | CSV loaded: 500 rows × 11 columns
+2026-04-21 12:26:12 | INFO     | app.agents.data_analyst | DataAnalystAgent: Analyzing sample_business_data (1).csv ((500, 11))
+2026-04-21 12:26:13 | INFO     | app.agents.recommendation | RecommendationAgent: Generating recommendations for sample_business_data (1).csv
+2026-04-21 12:26:13 | INFO     | app.utils.embedding_utils | Loading LLM provider: gemini
+2026-04-21 12:26:52 | INFO     | google_genai.models | AFC is enabled with max remote calls: 10.
+2026-04-21 12:26:52 | INFO     | httpx | HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent "HTTP/1.1 404 Not Found"
+2026-04-21 12:26:52 | ERROR    | app.agents.recommendation | Recommendation generation error: Error calling model 'gemini-1.5-flash' (NOT_FOUND): 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}
+2026-04-21 12:36:49 | INFO     | app.main | Shutting down...
+2026-04-21 12:36:49 | INFO     | app.main | Goodbye!
+2026-04-21 12:37:04 | INFO     | app.main | Starting Autonomous Analytics Platform...
+2026-04-21 12:37:05 | INFO     | app.models.mongo_models | MongoDB indexes created successfully
+2026-04-21 12:37:05 | INFO     | app.main | MongoDB indexes initialized
+2026-04-21 12:37:05 | INFO     | app.main | Upload dir: ./data/uploads
+2026-04-21 12:37:05 | INFO     | app.main | ChromaDB path: ./data/vector_store
+2026-04-21 12:37:05 | INFO     | app.main | LLM provider: gemini
+2026-04-21 12:37:05 | INFO     | app.main | Platform ready
+2026-04-21 12:37:40 | INFO     | app.utils.file_utils | Saved file: data\uploads\db4e9662-f513-4c08-b957-c32a9d8c4d14\sample_business_data__1__686dad9d5b74.csv (47382 bytes)
+2026-04-21 12:37:40 | INFO     | app.routes.upload_routes | Upload received: sample_business_data (1).csv (46.3 KB) for session db4e9662-f513-4c08-b957-c32a9d8c4d14
+2026-04-21 12:37:40 | INFO     | app.agents.orchestrator | Orchestrator: Processing upload 'sample_business_data (1).csv' for session db4e9662-f513-4c08-b957-c32a9d8c4d14
+2026-04-21 12:37:40 | INFO     | app.agents.file_processor | FileProcessingAgent: Processing sample_business_data (1).csv (ext=.csv)
+2026-04-21 12:37:40 | INFO     | app.agents.file_processor | CSV loaded: 500 rows × 11 columns
+2026-04-21 12:37:40 | INFO     | app.agents.data_analyst | DataAnalystAgent: Analyzing sample_business_data (1).csv ((500, 11))
+2026-04-21 12:37:40 | INFO     | app.agents.recommendation | RecommendationAgent: Generating recommendations for sample_business_data (1).csv
+2026-04-21 12:37:40 | INFO     | app.utils.embedding_utils | Loading LLM provider: gemini
+2026-04-21 12:38:05 | INFO     | google_genai.models | AFC is enabled with max remote calls: 10.
+2026-04-21 12:38:06 | INFO     | httpx | HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent "HTTP/1.1 429 Too Many Requests"
+2026-04-21 12:38:06 | ERROR    | app.agents.recommendation | Recommendation generation error: Error calling model 'gemini-2.0-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemini-2.0-flash\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, model: gemini-2.0-flash\nPlease retry in 54.769639323s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.0-flash', 'location': 'global'}}, {'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', 'quotaId': 'GenerateContentInputTokensPerModelPerMinute-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.0-flash'}}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '54s'}]}}

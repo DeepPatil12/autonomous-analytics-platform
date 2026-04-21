@@ -33,8 +33,8 @@ def _looks_rate_limited(err: Exception) -> bool:
 
 def _looks_quota_exhausted(err: Exception) -> bool:
     msg = str(err).lower()
-    # "resource_exhausted" is a common gRPC error for both rate limits AND quota limits
-    # However, "quota exceeded" or "quota exhausted" or "quota failure" usually means the hard daily limit
+    if "please retry" in msg or "retry in" in msg:
+        return False
     return (
         "quota exceeded" in msg
         or "quota exhausted" in msg
@@ -90,6 +90,18 @@ def invoke_llm(llm: Any, messages: List[Any]) -> Any:
                 raise
             # Exponential backoff + jitter
             delay = base_delay * (2 ** (attempt - 1)) + random.uniform(0, 0.6)
+            
+            # Check for specific requested delays from Gemini (e.g. "retry in 59s")
+            msg = str(e).lower()
+            if "retry in " in msg:
+                try:
+                    import re
+                    match = re.search(r"retry in (\d+)(?:\.\d+)?s", msg)
+                    if match:
+                        delay = max(delay, float(match.group(1)) + 1.0)
+                except Exception:
+                    pass
+            
             time.sleep(delay)
 
     # Should never happen, but keep mypy happy

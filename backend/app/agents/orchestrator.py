@@ -181,7 +181,7 @@ class OrchestratorAgent:
             }
         if any(kw in q_lower for kw in ["story", "storyline", "narrative", "explain data", "summarize insights"]):
             return {
-                "answer": "✅ Click the **Storyline** tab in the centre panel to see your AI-narrated business story.",
+                "answer": "✅ Click the **Story Outline** tab (or the 📖 Book icon) in the centre panel to see your AI-narrated business story.",
                 "charts": [],
                 "query_type": "storyline_redirect",
             }
