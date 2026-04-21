@@ -80,6 +80,12 @@ function RecommendationCard({ rec, index }) {
   );
 }
 
+const formatBold = (text) => {
+  if (typeof text !== 'string') return text;
+  const parts = text.split(/\*\*(.*?)\*\*/g);
+  return parts.map((part, i) => (i % 2 === 1 ? <strong key={i} style={{color: 'var(--text-main)', fontWeight: 800}}>{part}</strong> : part));
+};
+
 function InsightList({ items, color }) {
   if (!items?.length) return null;
   return (
@@ -92,19 +98,24 @@ function InsightList({ items, color }) {
         show: { opacity: 1, transition: { staggerChildren: 0.05 } }
       }}
     >
-      {items.map((item, i) => (
-        <motion.li 
-          key={i} 
-          className="insight-item"
-          variants={{
-            hidden: { opacity: 0, x: -10 },
-            show: { opacity: 1, x: 0 }
-          }}
-        >
-          <span className="insight-dot" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
-          <span className="insight-text">{item}</span>
-        </motion.li>
-      ))}
+      {items.map((item, i) => {
+        let text = typeof item === 'string' 
+          ? item 
+          : `**${item.title || item.risk || item.area || 'Insight'}**: ${item.description}`;
+        return (
+          <motion.li 
+            key={i} 
+            className="insight-item"
+            variants={{
+              hidden: { opacity: 0, x: -10 },
+              show: { opacity: 1, x: 0 }
+            }}
+          >
+            <span className="insight-dot" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
+            <span className="insight-text">{formatBold(text)}</span>
+          </motion.li>
+        );
+      })}
     </motion.ul>
   );
 }
@@ -146,9 +157,18 @@ export default function RecommendationsPanel({ recommendations, loading }) {
     key_insights = [],
     opportunities = [],
     risks_and_concerns = [],
-    recommendations: recs = [],
-    next_steps = [],
+    action_plan = [],
   } = recommendations;
+
+  const recs = action_plan?.length ? action_plan.map((item, i) => ({
+    priority: i < 2 ? 'HIGH' : i < 4 ? 'MEDIUM' : 'LOW',
+    action: item?.action || String(item),
+    expected_impact: item?.expected_outcome || '',
+  })) : (recommendations.recommendations || []);
+
+  const next_steps = recommendations.next_steps?.length 
+    ? recommendations.next_steps 
+    : recs.slice(0, 2).map((r, i) => `**Step ${i + 1}**: ${r.action}`);
 
   const sections = [
     { id: 'insights',    label: 'Key Insights',    count: key_insights.length },
@@ -246,7 +266,7 @@ export default function RecommendationsPanel({ recommendations, loading }) {
           {next_steps.map((step, i) => (
             <div key={i} className="next-step-item">
               <span className="next-step-num">{i + 1}</span>
-              <span className="next-step-text">{step}</span>
+              <span className="next-step-text">{formatBold(step)}</span>
             </div>
           ))}
         </motion.div>

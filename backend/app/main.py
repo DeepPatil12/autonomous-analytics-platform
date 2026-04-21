@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 import os
 
 from app.config import settings
+from app.utils.debug_log import log_event
 from app.routes.upload_routes import router as upload_router
 from app.routes.query_routes import router as query_router
 from app.routes.storyline_routes import router as storyline_router
@@ -35,21 +36,21 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     """Application startup and shutdown lifecycle management."""
     # Startup
-    logger.info("🚀 Starting Autonomous Analytics Platform...")
+    logger.info("Starting Autonomous Analytics Platform...")
     try:
         await init_indexes()
-        logger.info("✅ MongoDB indexes initialized")
+        logger.info("MongoDB indexes initialized")
     except Exception as e:
-        logger.warning(f"⚠️ MongoDB not available (will use in-memory fallback): {e}")
+        logger.warning(f"MongoDB not available (will use in-memory fallback): {e}")
 
     # Ensure upload directory exists
     os.makedirs(settings.upload_dir, exist_ok=True)
     os.makedirs(settings.chromadb_path, exist_ok=True)
 
-    logger.info(f"📁 Upload dir: {settings.upload_dir}")
-    logger.info(f"🔍 ChromaDB path: {settings.chromadb_path}")
-    logger.info(f"🤖 LLM provider: {settings.llm_provider}")
-    logger.info("✅ Platform ready!")
+    logger.info(f"Upload dir: {settings.upload_dir}")
+    logger.info(f"ChromaDB path: {settings.chromadb_path}")
+    logger.info(f"LLM provider: {settings.llm_provider}")
+    logger.info("Platform ready")
 
     yield
 
@@ -94,6 +95,15 @@ def create_app() -> FastAPI:
     # Health check
     @app.get("/health", tags=["System"])
     async def health_check():
+        # #region agent log
+        log_event(
+            hypothesisId="H9",
+            runId="post-fix",
+            location="backend/app/main.py:health_check",
+            message="Health check hit",
+            data={"pid": os.getpid(), "llm_provider": settings.llm_provider},
+        )
+        # #endregion
         return JSONResponse(content={
             "status": "healthy",
             "platform": "Autonomous Business Analytics AI Platform",

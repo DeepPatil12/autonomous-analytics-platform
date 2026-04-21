@@ -97,6 +97,8 @@ def _narrate_with_llm(scored_nodes: List[Dict], filename: str) -> Dict:
         from app.utils.embedding_utils import get_llm
         from langchain_core.messages import SystemMessage, HumanMessage
 
+        from app.utils.llm_invoke import invoke_llm
+
         llm = get_llm(temperature=0.4)
 
         # Build the insight summary to pass to LLM
@@ -120,7 +122,7 @@ Generate the storyline JSON. node_narrations must have exactly {len(scored_nodes
             SystemMessage(content=SYSTEM_PROMPT),
             HumanMessage(content=prompt),
         ]
-        response = llm.invoke(messages)
+        response = invoke_llm(llm, messages)
         content  = response.content.strip()
 
         # Strip markdown code fences if present
@@ -360,6 +362,8 @@ def _narrate_document_with_llm(nodes: List[Dict], doc_data: Dict, filename: str)
         from app.utils.embedding_utils import get_llm
         from langchain_core.messages import SystemMessage, HumanMessage
 
+        from app.utils.llm_invoke import invoke_llm
+        
         llm = get_llm(temperature=0.4)
 
         insight_lines = [
@@ -381,7 +385,7 @@ Generate the storyline JSON. node_narrations must have exactly {len(nodes)} item
             SystemMessage(content=DOCUMENT_SYSTEM_PROMPT),
             HumanMessage(content=prompt),
         ]
-        response = llm.invoke(messages)
+        response = invoke_llm(llm, messages)
         content  = response.content.strip()
         if content.startswith("```"):
             content = "\n".join(content.split("\n")[1:-1])

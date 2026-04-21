@@ -8,6 +8,7 @@ import logging
 from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, BackgroundTasks
 from fastapi.responses import JSONResponse
+import os
 
 from app.agents.orchestrator import orchestrator
 from app.models.mongo_models import (
@@ -18,6 +19,7 @@ from app.models.mongo_models import (
 from app.utils.file_utils import (
     save_upload_file, detect_file_type, get_file_size, format_file_size
 )
+from app.utils.debug_log import log_event
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["Upload"])
@@ -41,6 +43,20 @@ async def upload_file(
     """
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided")
+
+    # #region agent log
+    log_event(
+        hypothesisId="H7",
+        runId="post-fix",
+        location="backend/app/routes/upload_routes.py:upload_file",
+        message="Upload request received",
+        data={
+            "pid": os.getpid(),
+            "session_id_present": bool(session_id),
+            "filename": file.filename,
+        },
+    )
+    # #endregion
 
     # Generate session_id if not provided
     if not session_id:
@@ -156,9 +172,10 @@ def _extract_insights(result: dict) -> list:
 def _extract_recommendations(result: dict) -> list:
     recs = result.get("recommendations", {})
     if isinstance(recs, dict):
+        # Try new action_plan key first, fall back to old recommendations key
+        items = recs.get("action_plan", recs.get("recommendations", []))
         return [
-            r.get("action", str(r))
-            for r in recs.get("recommendations", [])
-            if isinstance(r, dict)
+            r.get("action", str(r)) if isinstance(r, dict) else str(r)
+            for r in items
         ]
     return []

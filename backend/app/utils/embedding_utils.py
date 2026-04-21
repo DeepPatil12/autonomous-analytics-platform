@@ -15,8 +15,15 @@ import logging
 import hashlib
 from typing import List
 from app.config import settings
+from app.utils.debug_log import log_event
 
 logger = logging.getLogger(__name__)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# NOTE ON GEMINI MODEL NAMES
+# Do not "auto-upgrade" user-provided model names. Gemini model availability
+# differs across accounts/regions and silently changing names can create 404/400s.
+# ─────────────────────────────────────────────────────────────────────────────
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -48,6 +55,19 @@ def get_llm(temperature: float = 0.3):
 
     # ── Google Gemini (FREE — 15 req/min, no credit card) ────────────────────
     elif provider == "gemini":
+        # #region agent log
+        log_event(
+            hypothesisId="H1",
+            runId="pre-fix",
+            location="backend/app/utils/embedding_utils.py:get_llm",
+            message="Initializing Gemini LLM",
+            data={
+                "provider": provider,
+                "gemini_model": settings.gemini_model,
+                "has_gemini_key": bool(settings.gemini_api_key),
+            },
+        )
+        # #endregion
         if not settings.gemini_api_key:
             raise ValueError(
                 "GEMINI_API_KEY is not set in .env\n"
@@ -57,18 +77,15 @@ def get_llm(temperature: float = 0.3):
             from langchain_google_genai import ChatGoogleGenerativeAI
         except ImportError:
             raise ImportError("Run: pip install langchain-google-genai")
-        
-        # Try a few common model names to be safe
-        model_name = settings.gemini_model
-        if model_name in ["gemini-1.5-flash", "gemini-pro"]:
-            # Fall back to the absolute newest model if the legacy name was kept
-            model_name = "gemini-2.5-flash" 
-            
+
+        model_name = settings.gemini_model or "gemini-1.5-flash"
         return ChatGoogleGenerativeAI(
             model=model_name,
             temperature=temperature,
             google_api_key=settings.gemini_api_key,
             convert_system_message_to_human=True,
+            max_output_tokens=4096,
+            max_retries=1, # Disable long internal retries
         )
 
     # ── Groq (FREE — 14,400 req/day, fastest inference) ──────────────────────
